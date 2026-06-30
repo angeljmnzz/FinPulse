@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinPulse | SaaS Financial Analytics & Forecast Simulator</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <i class="fa-solid fa-chart-line-up logo-icon"></i>
+                    <span class="logo-text">Fin<span>Pulse</span></span>
+                </div>
+                <p class="tagline">SaaS Business Intelligence</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" id="btn-historical" onclick="switchTab('historical')">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Historial de Métricas
+                </button>
+                <button class="nav-btn" id="btn-simulator" onclick="switchTab('simulator')">
+                    <i class="fa-solid fa-sliders-up"></i> Simulador Financiero
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-badge">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Ángel J. Moneva</span>
+                        <span class="user-role">Ing. Informática + ADE</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1 id="tab-title">Historial de Métricas SaaS</h1>
+                    <p id="tab-subtitle">Resumen del rendimiento financiero real del último año operativo.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn refresh-btn" onclick="loadHistoricalData()">
+                        <i class="fa-solid fa-arrows-rotate"></i> Actualizar Datos
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading overlay -->
+            <div id="loading" class="loading-overlay">
+                <div class="spinner"></div>
+                <p>Cargando datos financieros...</p>
+            </div>
+
+            <!-- Tab 1: Historical Metrics -->
+            <section id="tab-historical-content" class="tab-content active-content">
+                <!-- KPI Dashboard Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Monthly Recurring Revenue (MRR)</span>
+                            <i class="fa-solid fa-money-bill-trend-up kpi-icon text-green"></i>
+                        </div>
+                        <div class="kpi-value" id="h-mrr">-</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-trend text-green"><i class="fa-solid fa-arrow-up"></i> Activo</span>
+                            <span class="kpi-detail">ARR Proyectado: <strong id="h-arr">-</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Clientes Activos</span>
+                            <i class="fa-solid fa-users kpi-icon text-blue"></i>
+                        </div>
+                        <div class="kpi-value" id="h-customers">-</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-trend text-blue" id="h-customers-details">Por canal de adquisición</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Tasa de Cancelación (Churn)</span>
+                            <i class="fa-solid fa-user-minus kpi-icon text-red"></i>
+                        </div>
+                        <div class="kpi-value" id="h-churn">-</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-detail">Promedio últimos 3 meses</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">CAC Promedio</span>
+                            <i class="fa-solid fa-hand-holding-dollar kpi-icon text-purple"></i>
+                        </div>
+                        <div class="kpi-value" id="h-cac">-</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-detail">Eficiencia de marketing (3m)</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Lifetime Value (LTV)</span>
+                            <i class="fa-solid fa-chart-line kpi-icon text-cyan"></i>
+                        </div>
+                        <div class="kpi-value" id="h-ltv">-</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-detail" id="h-ltv-cac-ratio">Ratio LTV:CAC: -</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Punto de Equilibrio</span>
+                            <i class="fa-solid fa-scale-balanced kpi-icon text-orange"></i>
+                        </div>
+                        <div class="kpi-value" id="h-break-even">-</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-detail">Clientes necesarios para break-even</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Crecimiento de MRR y Clientes Histórico</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="historicalGrowthChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Evolución de Costes vs Ingresos (Margen)</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="historicalMarginsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cohort Analysis Section -->
+                <div class="section-container">
+                    <div class="section-header">
+                        <h3>Análisis de Cohortes de Clientes</h3>
+                        <span class="badge text-cyan">Retención por Mes de Registro (%)</span>
+                    </div>
+                    <p class="section-description">
+                        Muestra el porcentaje de clientes que permanecen activos mes a mes tras su registro original.
+                        Es la herramienta fundamental para evaluar la fidelidad del cliente (Product-Market Fit).
+                    </p>
+                    <div class="table-responsive">
+                        <table class="cohort-table" id="cohort-heatmap">
+                            <!-- Populated dynamically via JS -->
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Simulation & Investment Valuation (NPV/IRR) -->
+            <section id="tab-simulator-content" class="tab-content">
+                <div class="simulator-layout">
+                    <!-- Sliders Panel -->
+                    <div class="simulator-controls glass-panel">
+                        <h3>Configuración del Escenario</h3>
+                        <p class="controls-desc">Modifica los parámetros operativos de la campaña de expansión para recalcular la viabilidad financiera en tiempo real.</p>
+                        
+                        <div class="control-group">
+                            <div class="slider-label">
+                                <span>Inversión Inicial ($I_0$)</span>
+                                <span class="val-display" id="val-investment">$50,000</span>
+                            </div>
+                            <input type="range" id="slider-investment" min="10000" max="250000" step="5000" value="50000">
+                            <span class="slider-help">Inversión única en marketing digital y setup al inicio (Mes 0).</span>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="slider-label">
+                                <span>Gasto Mensual de Marketing</span>
+                                <span class="val-display" id="val-marketing">$5,000</span>
+                            </div>
+                            <input type="range" id="slider-marketing" min="1000" max="30000" step="500" value="5000">
+                            <span class="slider-help">Presupuesto recurrente de publicidad para captación.</span>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="slider-label">
+                                <span>Costes Fijos Mensuales</span>
+                                <span class="val-display" id="val-fixed">$15,000</span>
+                            </div>
+                            <input type="range" id="slider-fixed" min="5000" max="100000" step="1000" value="15000">
+                            <span class="slider-help">Nóminas de equipo, servidores e infraestructura general.</span>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="slider-label">
+                                <span>Ingreso Medio por Cliente (ARPU)</span>
+                                <span class="val-display" id="val-arpu">$75</span>
+                            </div>
+                            <input type="range" id="slider-arpu" min="10" max="500" step="5" value="75">
+                            <span class="slider-help">Suscripción mensual promedio cobrada a cada cliente.</span>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="slider-label">
+                                <span>Crecimiento Mensual Esperado</span>
+                                <span class="val-display" id="val-growth">5%</span>
+                            </div>
+                            <input type="range" id="slider-growth" min="0" max="30" step="1" value="5">
+                            <span class="slider-help">Tasa de crecimiento mensual del número de clientes captados.</span>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="slider-label">
+                                <span>Tasa de Cancelación (Churn)</span>
+                                <span class="val-display" id="val-churn">4%</span>
+                            </div>
+                            <input type="range" id="slider-churn" min="1" max="20" step="0.5" value="4">
+                            <span class="slider-help">Porcentaje de clientes que cancelan su suscripción cada mes.</span>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="slider-label">
+                                <span>Tasa de Descuento Anual (WACC)</span>
+                                <span class="val-display" id="val-discount">10%</span>
+                            </div>
+                            <input type="range" id="slider-discount" min="4" max="25" step="1" value="10">
+                            <span class="slider-help">Tasa exigida para calcular el VAN (coste de oportunidad).</span>
+                        </div>
+                    </div>
+
+                    <!-- Output Dashboard and Charts -->
+                    <div class="simulator-results">
+                        <!-- Valuation Badges -->
+                        <div class="valuation-summary-grid">
+                            <div class="val-card" id="card-npv">
+                                <div class="val-card-title">Valor Actual Neto (VAN)</div>
+                                <div class="val-card-value" id="sim-npv">$0</div>
+                                <div class="val-card-status" id="sim-npv-status">Cargando...</div>
+                            </div>
+                            
+                            <div class="val-card" id="card-irr">
+                                <div class="val-card-title">Tasa Interna Retorno (TIR)</div>
+                                <div class="val-card-value" id="sim-irr">0%</div>
+                                <div class="val-card-status" id="sim-irr-status">Viabilidad Anual</div>
+                            </div>
+
+                            <div class="val-card">
+                                <div class="val-card-title">Recuperación (Payback)</div>
+                                <div class="val-card-value" id="sim-payback">-</div>
+                                <div class="val-card-status">Mes de retorno</div>
+                            </div>
+
+                            <div class="val-card">
+                                <div class="val-card-title">Punto de Equilibrio</div>
+                                <div class="val-card-value" id="sim-break-even">-</div>
+                                <div class="val-card-status">Clientes requeridos</div>
+                            </div>
+                        </div>
+
+                        <!-- Simulation Charts -->
+                        <div class="chart-container">
+                            <h3>Flujos de Caja Proyectados y Caja Acumulada</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="simulationChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Simulated Table -->
+                        <div class="section-container">
+                            <div class="section-header">
+                                <h3>Detalle de la Proyección de Flujos (12 Meses)</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="sim-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Mes</th>
+                                            <th>Nuevos Clientes</th>
+                                            <th>Clientes Activos</th>
+                                            <th>MRR ($)</th>
+                                            <th>Costes ($)</th>
+                                            <th>Flujo Neto ($)</th>
+                                            <th>Caja Acumulada ($)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="simulation-table-body">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Script code -->
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

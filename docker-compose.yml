@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  finpulse:
+    build: .
+    container_name: finpulse_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./saas_data.db:/app/saas_data.db
+    restart: always
